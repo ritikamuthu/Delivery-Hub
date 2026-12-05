@@ -1,0 +1,25 @@
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: #09090b;
+}
+
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.handlebar-track {
+  touch-action: none;
+  user-select: none;
+}
+
+.handlebar-grip {
+  transition: transform 0.06s linear, background-color 0.12s ease;
+  touch-action: none;
+}
+
+.pedal-btn.active-input {
+  transform: scale(0.97);
+  filter: brightness(1.25);
+}

@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Midnight Dash: Food Delivery Pro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="bg-zinc-950 text-zinc-100 font-sans min-h-screen select-none overflow-hidden">
+
+  <!-- 1. LOGIN SCREEN -->
+  <div id="login-screen" class="fixed inset-0 bg-zinc-950 flex items-center justify-center z-50 p-4">
+    <div class="bg-zinc-900 border border-amber-500/40 rounded-2xl p-8 max-w-md w-full shadow-2xl">
+      <div class="text-center mb-6">
+        <div class="text-4xl mb-2">🏍️🍔</div>
+        <h1 class="text-2xl font-black tracking-wide text-amber-400">MIDNIGHT DASH</h1>
+        <p class="text-xs text-zinc-400 mt-1">Login with username and password to start</p>
+      </div>
+
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase text-zinc-300 mb-1">Username</label>
+          <input id="username-input" type="text" required placeholder="Enter username"
+            class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-amber-400" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase text-zinc-300 mb-1">Password</label>
+          <input id="password-input" type="password" required placeholder="Enter password"
+            class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-amber-400" />
+        </div>
+
+        <p id="login-error" class="text-xs text-rose-400 hidden"></p>
+
+        <button type="submit"
+          class="w-full bg-amber-500 hover:bg-amber-400 text-zinc-950 font-black py-3 rounded-xl transition">
+          LOGIN TO LEVELS
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. LEVEL SELECT SCREEN -->
+  <div id="level-screen" class="hidden fixed inset-0 bg-zinc-950 z-40 flex flex-col p-6 overflow-y-auto">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 pb-4 mb-6">
+      <div>
+        <h2 class="text-xl font-black text-amber-400">DELIVERY LEVELS</h2>
+        <p id="rider-greeting" class="text-xs text-zinc-400">Rider: -</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="hub-bgm-btn" type="button"
+          class="bg-zinc-900 hover:bg-zinc-800 px-3 py-2 rounded-xl text-xs font-bold border border-zinc-700">
+          🎧 Thriller BGM: ON
+        </button>
+        <button id="logout-btn" type="button"
+          class="bg-rose-600 hover:bg-rose-500 px-3 py-2 rounded-xl text-xs font-bold">
+          Logout
+        </button>
+      </div>
+    </div>
+
+    <div id="levels-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4"></div>
+  </div>
+
+  <!-- 3. GAMEPLAY SCREEN -->
+  <div id="game-screen" class="hidden flex-col h-screen">
+    <header class="bg-zinc-900 border-b border-zinc-800 px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <button id="back-levels-btn" type="button"
+          class="bg-zinc-800 hover:bg-zinc-700 text-xs font-bold px-3 py-1.5 rounded-xl border border-zinc-700">
+          ⬅ Levels
+        </button>
+        <div>
+          <div id="hud-level-title" class="text-sm font-black text-amber-400">Level 1</div>
+          <div id="hud-phase-status" class="text-xs text-cyan-400 font-semibold">1. Ride to Food Shop</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-5">
+        <div class="text-center">
+          <div class="text-[10px] uppercase text-zinc-400">Speed</div>
+          <div id="hud-speed" class="text-sm font-black text-amber-300">0 km/h</div>
+        </div>
+        <div class="text-center">
+          <div class="text-[10px] uppercase text-zinc-400">Timer</div>
+          <div id="hud-timer" class="text-base font-black text-rose-400">WAIT</div>
+        </div>
+        <div class="text-center">
+          <div class="text-[10px] uppercase text-zinc-400">Orders</div>
+          <div id="hud-deliveries" class="text-base font-black text-emerald-400">0 / 1</div>
+        </div>
+        <div class="text-center">
+          <div class="text-[10px] uppercase text-zinc-400">Streak</div>
+          <div id="hud-streak" class="text-sm font-black text-fuchsia-400">x1</div>
+        </div>
+        <div class="text-center">
+          <div class="text-[10px] uppercase text-zinc-400">Coins</div>
+          <div id="hud-coins" class="text-base font-black text-amber-400">₹0</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="game-bgm-btn" type="button"
+          class="bg-zinc-800 hover:bg-zinc-700 px-3 py-1.5 rounded-xl text-xs font-bold border border-zinc-700">
+          🎧 Thriller BGM: ON
+        </button>
+        <button id="restart-level-btn" type="button"
+          class="bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold px-3 py-1.5 rounded-xl text-xs">
+          Restart
+        </button>
+      </div>
+    </header>
+
+    <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-3 p-3 overflow-hidden">
+      <!-- Road Canvas -->
+      <section class="lg:col-span-7 relative bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden flex items-center justify-center">
+        <canvas id="game-canvas" width="720" height="520" class="max-w-full max-h-full rounded-xl"></canvas>
+
+        <div id="banner-toast"
+          class="hidden absolute top-3 left-1/2 -translate-x-1/2 bg-emerald-500 text-zinc-950 font-black text-xs px-4 py-1.5 rounded-full shadow-lg">
+          FOOD PICKED! TIMER STARTED!
+        </div>
+
+        <!-- Dedicated Deliver Food Action Button (Active at Receiver) -->
+        <button id="deliver-action-btn" type="button" disabled
+          class="hidden absolute bottom-4 right-4 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-black text-xs px-5 py-3 rounded-2xl shadow-xl border-2 border-emerald-200 animate-bounce">
+          🍔 DELIVER FOOD TO RECEIVER (E)
+        </button>
+      </section>
+
+      <!-- Side Bike Cockpit, Extra Fittings & Realistic City Map -->
+      <aside class="lg:col-span-5 bg-zinc-900 border border-zinc-800 rounded-2xl p-3.5 flex flex-col justify-between gap-3 overflow-y-auto">
+        <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-black uppercase tracking-wider text-amber-400">🎛️ Bike Cockpit &amp; Fittings</span>
+            <span class="text-[10px] text-zinc-400">Cockpit or WASD/Arrows</span>
+          </div>
+
+          <!-- Handlebar Steer -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-[11px] text-zinc-300">
+              <span>Handlebar Steer</span>
+              <span id="steer-readout" class="font-mono text-amber-400">CENTER</span>
+            </div>
+
+            <div id="handlebar-pad"
+              class="handlebar-track relative h-11 bg-zinc-900 border border-zinc-700 rounded-xl flex items-center justify-between px-2">
+              <button id="steer-left-btn" type="button"
+                class="z-10 bg-zinc-800 active:bg-amber-500 active:text-zinc-950 text-zinc-200 font-black text-xs px-3 py-1 rounded-lg border border-zinc-600">
+                ◀ LEFT
+              </button>
+
+              <div id="handlebar-grip"
+                class="handlebar-grip w-16 h-7 bg-amber-500 text-zinc-950 rounded-lg font-black text-[11px] flex items-center justify-center shadow">
+                BAR
+              </div>
+
+              <button id="steer-right-btn" type="button"
+                class="z-10 bg-zinc-800 active:bg-amber-500 active:text-zinc-950 text-zinc-200 font-black text-xs px-3 py-1 rounded-lg border border-zinc-600">
+                RIGHT ▶
+              </button>
+            </div>
+          </div>
+
+          <!-- Throttle & Brake -->
+          <div class="grid grid-cols-2 gap-2">
+            <button id="brake-btn" type="button"
+              class="pedal-btn bg-rose-950/70 hover:bg-rose-900/80 border-2 border-rose-500/60 rounded-xl py-2.5 flex flex-col items-center justify-center transition">
+              <span class="text-xs font-black text-rose-300">🛑 BRAKE</span>
+              <span class="text-[10px] text-rose-200/75">Slow / Stop (S / ↓)</span>
+            </button>
+
+            <button id="throttle-btn" type="button"
+              class="pedal-btn bg-emerald-950/70 hover:bg-emerald-900/80 border-2 border-emerald-400/70 rounded-xl py-2.5 flex flex-col items-center justify-center transition">
+              <span class="text-xs font-black text-emerald-300">⚡ THROTTLE</span>
+              <span class="text-[10px] text-emerald-200/75">Accelerate (W / ↑)</span>
+            </button>
+          </div>
+
+          <!-- Extra Fittings: Nitro Boost + Horn + Fuel/Nitro Bar -->
+          <div class="space-y-1.5 pt-1 border-t border-zinc-800/80">
+            <div class="flex items-center justify-between text-[10px] text-zinc-400">
+              <span>NITRO CHARGE</span>
+              <span id="nitro-pct" class="font-mono text-cyan-400">100%</span>
+            </div>
+            <div class="w-full h-2 bg-zinc-900 rounded-full overflow-hidden border border-zinc-800">
+              <div id="nitro-bar" class="h-full bg-cyan-400 w-full transition-all duration-75"></div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button id="nitro-btn" type="button"
+                class="pedal-btn bg-cyan-950/70 hover:bg-cyan-900/80 border border-cyan-400/60 rounded-xl py-2 text-xs font-black text-cyan-300">
+                🚀 NITRO (Shift)
+              </button>
+              <button id="horn-btn" type="button"
+                class="pedal-btn bg-amber-950/70 hover:bg-amber-900/80 border border-amber-400/60 rounded-xl py-2 text-xs font-black text-amber-300">
+                📣 HORN (H)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Side Realistic City Sector Map -->
+        <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-black uppercase tracking-wider text-amber-400">🗺️ City Sector Map</h3>
+            <span id="hud-sector-code" class="text-xs font-mono text-zinc-400">SEC-01</span>
+          </div>
+
+          <canvas id="minimap-canvas" width="340" height="160"
+            class="w-full bg-zinc-900 border border-zinc-800 rounded-lg"></canvas>
+
+          <div class="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-zinc-300 pt-0.5">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>Rider Bike</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>Food Shop</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>Receiver</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>Traffic</span>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- RESULT MODAL -->
+  <div id="result-modal" class="hidden fixed inset-0 bg-zinc-950/85 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+    <div class="bg-zinc-900 border border-zinc-700 rounded-2xl p-6 max-w-sm w-full text-center space-y-4">
+      <div id="result-icon" class="text-4xl">🏁</div>
+      <h3 id="result-title" class="text-xl font-black text-amber-400">Level Cleared!</h3>
+      <p id="result-msg" class="text-sm text-zinc-300">Delivered safely.</p>
+      <div class="flex gap-2 pt-2">
+        <button id="result-levels-btn" type="button"
+          class="flex-1 bg-zinc-800 hover:bg-zinc-700 py-2.5 rounded-xl text-xs font-bold">
+          Levels
+        </button>
+        <button id="result-primary-btn" type="button"
+          class="flex-1 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 py-2.5 rounded-xl text-xs font-black">
+          Next Level
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
